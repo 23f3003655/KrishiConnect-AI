@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: krishiconnect-backend
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install -r backend/requirements.txt && python backend/build_render.py
+    startCommand: cd backend && gunicorn app:app --bind 0.0.0.0:$PORT --timeout 180
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.3
+      - key: PIPELINE_CACHE_HOURS
+        value: "24"
+      - key: TEST_NUMBERS
+        sync: false
+      - key: TWILIO_ACCOUNTS
+        sync: false
+      - key: TWILIO_WHATSAPP_NUMBER
+        value: whatsapp:+14155238886
+      - key: GEMINI_API_KEYS
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
