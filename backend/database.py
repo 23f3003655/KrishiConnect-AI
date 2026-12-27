@@ -280,18 +280,10 @@ def init_db():
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )""")
     
-    # Seed admin user (ram@gmail.com / 123)
-    import hashlib
-    admin_hash = hashlib.sha256('123'.encode()).hexdigest()
-    cursor.execute("""
-        INSERT OR IGNORE INTO users (name, email, password_hash, role, status)
-        VALUES (?, ?, ?, 'admin', 'approved')
-    """, ('Admin', 'ram@gmail.com', admin_hash))
-    
     conn.commit()
     conn.close()
     print(f"Database initialized at: {Config.DATABASE_PATH}")
-    print("12 tables + 7 indexes created. Admin seeded.")
+    print("12 tables + 7 indexes created.")
 
 def migrate_db():
     """Add new columns to existing tables (safe to run multiple times)"""
