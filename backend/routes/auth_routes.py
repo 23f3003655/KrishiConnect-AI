@@ -1,6 +1,6 @@
 # KrishiConnect AI - Auth Routes (Register, Login, Admin User Management)
-import hashlib
 from flask import Blueprint, jsonify, request
+from auth_guard import create_token, hash_password, verify_password
 from database import get_db
 
 auth_bp = Blueprint('auth', __name__)
@@ -18,10 +18,10 @@ def register():
     if not name or not email or not password:
         return jsonify({'error': 'Name, email, and password are required'}), 400
     
-    if len(password) < 3:
-        return jsonify({'error': 'Password must be at least 3 characters'}), 400
+    if len(password) < 8:
+        return jsonify({'error': 'Password must be at least 8 characters'}), 400
     
-    password_hash = hashlib.sha256(password.encode()).hexdigest()
+    password_hash = hash_password(password)
     
     conn = get_db()
     try:
@@ -52,7 +52,7 @@ def login():
     if not email or not password:
         return jsonify({'error': 'Email and password required'}), 400
     
-    password_hash = hashlib.sha256(password.encode()).hexdigest()
+    # verify_password compares against the salted hash
     
     conn = get_db()
     user = conn.execute(
@@ -63,7 +63,7 @@ def login():
     if not user:
         return jsonify({'error': 'Invalid email or password'}), 401
     
-    if user['password_hash'] != password_hash:
+    if not verify_password(user['password_hash'], password):
         return jsonify({'error': 'Invalid email or password'}), 401
     
     if user['status'] == 'pending':
@@ -73,7 +73,7 @@ def login():
         return jsonify({'error': 'Your account has been rejected. Contact administrator.'}), 403
     
     return jsonify({
-        'success': True,
+        'success': True, 'token': create_token(user),
         'user': {
             'id': user['id'],
             'name': user['name'],
