@@ -3,10 +3,12 @@ from flask import Flask, jsonify, request
 from flask_cors import CORS
 from config import Config
 from database import get_db, init_db
+from auth_guard import init_auth
 import os
 
 app = Flask(__name__)
 CORS(app)
+init_auth(app)
 
 # Register Blueprints
 from routes.weather_routes import weather_bp
