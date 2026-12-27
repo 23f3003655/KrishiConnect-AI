@@ -48,15 +48,19 @@ npm run dev
 
 **3. Admin login**
 
-Set your own email and password in `backend/init_users.py`, then run it from the `backend` folder:
+Create `backend/.env` with your own admin details, then restart the backend:
 
-```bash
-python init_users.py
 ```
+ADMIN_EMAIL=you@example.com
+ADMIN_PASSWORD=at_least_10_characters
+AUTH_SECRET=any_long_random_text
+```
+
+Every API route needs a login, except the health check, login, registration and the Twilio webhook.
 
 ## API keys
 
-To generate and send real messages, create `backend/.env`:
+To generate and send real messages, add these to `backend/.env`:
 
 ```
 GEMINI_API_KEYS=your_key
